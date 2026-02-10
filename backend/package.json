@@ -1,6 +1,7 @@
 {
   "name": "portfolio-backend",
   "version": "1.0.0",
+  "type": "module",
   "description": "Backend for portfolio contact form",
   "main": "server.js",
   "scripts": {
