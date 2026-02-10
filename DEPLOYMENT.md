@@ -1,165 +1,198 @@
-# Deployment Guide
+# Deployment Guide — Portfolio Brilliance
 
-This guide will help you deploy your portfolio website for free on popular hosting platforms.
-
-## Option 1: Vercel (Recommended)
-
-Vercel is the recommended platform for deploying React applications - it's fast, free, and easy to use.
-
-### Steps:
-
-1. **Create a GitHub Repository**
-   - Go to [GitHub](https://github.com) and create a new repository
-   - Push your portfolio code to this repository
-
-2. **Sign Up for Vercel**
-   - Go to [Vercel](https://vercel.com)
-   - Sign up with your GitHub account
-
-3. **Import Your Project**
-   - Click "New Project" in the Vercel dashboard
-   - Select your portfolio repository from GitHub
-   - Vercel will automatically detect it's a Vite/React project
-
-4. **Deploy**
-   - Click "Deploy"
-   - Wait for the build to complete (usually 1-2 minutes)
-   - Your site is now live at `your-project-name.vercel.app`
-
-5. **Custom Domain (Optional)**
-   - Go to Project Settings → Domains
-   - Add your custom domain
-   - Follow the DNS instructions provided
-
-### Automatic Updates
-Every time you push to your main branch, Vercel will automatically rebuild and deploy your site!
+This guide covers deploying both the **backend** (Express + Nodemailer) and the **frontend** (React + Vite) to free hosting platforms.
 
 ---
 
-## Option 2: Netlify
+## Prerequisites
 
-Netlify is another excellent free hosting option.
-
-### Steps:
-
-1. **Create a GitHub Repository**
-   - Push your portfolio code to GitHub
-
-2. **Sign Up for Netlify**
-   - Go to [Netlify](https://netlify.com)
-   - Sign up with your GitHub account
-
-3. **Import Your Project**
-   - Click "Add new site" → "Import an existing project"
-   - Connect your GitHub account and select your repository
-
-4. **Configure Build Settings**
-   - Build command: `npm run build`
-   - Publish directory: `dist`
-
-5. **Deploy**
-   - Click "Deploy site"
-   - Your site will be live at a random Netlify URL
-
-6. **Custom Domain (Optional)**
-   - Go to Domain Settings
-   - Add your custom domain and follow DNS instructions
+- A GitHub account
+- A Gmail account with **2-Step Verification** enabled
+- A Gmail **App Password** (see [Setup](#1-gmail-app-password-setup) below)
 
 ---
 
-## Option 3: GitHub Pages
+## 1. Gmail App Password Setup
 
-Free hosting directly from your GitHub repository.
+Before deploying the backend, you need an App Password so the server can send emails through your Gmail.
 
-### Steps:
+1. Go to <https://myaccount.google.com/apppasswords>
+2. Sign in with `sarukeshray2912@gmail.com`
+3. Under "Select app", choose **Mail**
+4. Under "Select device", choose **Other** and type `Portfolio Backend`
+5. Click **Generate**
+6. Copy the **16-character password** (e.g. `abcd efgh ijkl mnop` — use it without spaces)
 
-1. **Install gh-pages**
-   ```bash
-   npm install --save-dev gh-pages
-   ```
-
-2. **Update package.json**
-   Add these scripts:
-   ```json
-   {
-     "scripts": {
-       "predeploy": "npm run build",
-       "deploy": "gh-pages -d dist"
-     }
-   }
-   ```
-
-3. **Update vite.config.ts**
-   Add your repo name as base:
-   ```typescript
-   export default defineConfig({
-     base: '/your-repo-name/',
-     // ... rest of config
-   })
-   ```
-
-4. **Deploy**
-   ```bash
-   npm run deploy
-   ```
-
-5. **Enable GitHub Pages**
-   - Go to repository Settings → Pages
-   - Set source to "gh-pages" branch
+> Keep this password safe. You'll paste it as an environment variable during deployment.
 
 ---
 
-## Custom Domain Setup
+## 2. Deploy the Backend (Render — Free Tier)
 
-To connect a custom domain (e.g., `sarukesh.dev`):
+[Render](https://render.com) is the easiest free option for Node.js backends.
 
-### For Vercel/Netlify:
-1. Add your domain in the platform's domain settings
-2. Update your domain's DNS records:
-   - For apex domain: Add an A record pointing to the platform's IP
-   - For subdomain: Add a CNAME record pointing to your deployment URL
+### Steps
 
-### Common DNS Settings:
+1. **Push the backend to GitHub**
+   - Make sure `backend/.gitignore` includes `node_modules/` and `.env`
+   - Push the `portfolio-brilliance` repo (or just the `backend/` folder) to GitHub
 
-**Vercel:**
-- A Record: `76.76.19.19`
-- CNAME: `cname.vercel-dns.com`
+2. **Create a Render account** at <https://render.com> (sign up with GitHub)
 
-**Netlify:**
-- A Record: Check Netlify dashboard for current IP
-- CNAME: `your-site.netlify.app`
+3. **Create a New Web Service**
+   - Click **New → Web Service**
+   - Connect your GitHub repo
+   - Configure:
+
+     | Setting          | Value                                      |
+     | ---------------- | ------------------------------------------ |
+     | **Name**         | `portfolio-backend`                        |
+     | **Root Directory**| `backend`                                 |
+     | **Runtime**      | Node                                       |
+     | **Build Command**| `npm install`                              |
+     | **Start Command**| `npm start`                                |
+     | **Instance Type**| Free                                       |
+
+4. **Add Environment Variables**
+   - Go to the **Environment** tab and add:
+
+     | Key           | Value                          |
+     | ------------- | ------------------------------ |
+     | `EMAIL_USER`  | `sarukeshray2912@gmail.com`    |
+     | `EMAIL_PASS`  | Your 16-char Gmail App Password |
+     | `PORT`        | `3001`                         |
+
+5. Click **Create Web Service** — Render will build and deploy automatically.
+
+6. **Note your backend URL** — it will look like:
+   ```
+   https://portfolio-backend-xxxx.onrender.com
+   ```
+
+> **Note:** Render's free tier spins down after 15 min of inactivity. The first request after idle will take ~30 seconds. This is normal for the free plan.
 
 ---
 
-## Environment Variables
+## 3. Deploy the Frontend (Vercel — Free Tier)
 
-If you add any environment variables (API keys, etc.), make sure to:
-1. Add them in your hosting platform's environment variables settings
-2. Never commit sensitive keys to your repository
+[Vercel](https://vercel.com) is ideal for React/Vite apps.
+
+### Steps
+
+1. **Push the frontend to GitHub** (if not already done)
+
+2. **Set the backend URL as an env variable**
+   - In `frontend/`, create a `.env.production` file:
+     ```
+     VITE_BACKEND_URL=https://portfolio-backend-xxxx.onrender.com
+     ```
+     Replace the URL with your actual Render backend URL from Step 2.
+
+3. **Create a Vercel account** at <https://vercel.com> (sign up with GitHub)
+
+4. **Import your project**
+   - Click **Add New → Project**
+   - Select your GitHub repo
+   - Configure:
+
+     | Setting              | Value      |
+     | -------------------- | ---------- |
+     | **Root Directory**   | `frontend` |
+     | **Framework Preset** | Vite       |
+     | **Build Command**    | `npm run build` |
+     | **Output Directory** | `dist`     |
+
+5. **Add Environment Variable** in Vercel's project settings:
+
+   | Key                  | Value                                          |
+   | -------------------- | ---------------------------------------------- |
+   | `VITE_BACKEND_URL`   | `https://portfolio-backend-xxxx.onrender.com`  |
+
+6. Click **Deploy** — Vercel will build and deploy your frontend.
+
+7. Your site will be live at something like:
+   ```
+   https://portfolio-brilliance.vercel.app
+   ```
+
+---
+
+## 4. Update Backend CORS (Important!)
+
+After deploying, update `backend/server.js` to restrict CORS to your actual frontend domain:
+
+```js
+// Replace this:
+app.use(cors());
+
+// With this:
+app.use(cors({
+  origin: [
+    "http://localhost:8080",                    // local dev
+    "https://portfolio-brilliance.vercel.app",  // your Vercel URL
+  ],
+}));
+```
+
+Then push the change — Render will auto-redeploy.
+
+---
+
+## 5. Alternative Deployment Options
+
+### Backend Alternatives
+
+| Platform       | Free Tier        | Notes                                |
+| -------------- | ---------------- | ------------------------------------ |
+| **Render**     | ✅ Yes           | Spins down after 15 min idle         |
+| **Railway**    | ✅ $5 credit/mo  | No cold starts                       |
+| **Fly.io**     | ✅ Yes           | 3 free machines                      |
+| **Cyclic**     | ✅ Yes           | Serverless, no cold starts           |
+
+### Frontend Alternatives
+
+| Platform       | Free Tier | Notes                                    |
+| -------------- | --------- | ---------------------------------------- |
+| **Vercel**     | ✅ Yes    | Best for React/Vite                      |
+| **Netlify**    | ✅ Yes    | Very similar to Vercel                   |
+| **GitHub Pages** | ✅ Yes  | Static only, needs `HashRouter`          |
+| **Cloudflare Pages** | ✅ Yes | Fast global CDN                     |
+
+---
+
+## 6. Quick Reference
+
+### Local Development
+
+```bash
+# Terminal 1 — Backend
+cd portfolio-brilliance/backend
+npm run dev
+
+# Terminal 2 — Frontend
+cd portfolio-brilliance/frontend
+npm run dev
+```
+
+The frontend runs on `http://localhost:8080` and proxies `/api` calls to the backend on `http://localhost:3001`.
+
+### Environment Variables Summary
+
+| Variable          | Where               | Value                              |
+| ----------------- | -------------------- | --------------------------------- |
+| `EMAIL_USER`      | Backend (Render)     | `sarukeshray2912@gmail.com`       |
+| `EMAIL_PASS`      | Backend (Render)     | Gmail App Password                |
+| `PORT`            | Backend (Render)     | `3001`                            |
+| `VITE_BACKEND_URL`| Frontend (Vercel)    | Your Render backend URL           |
 
 ---
 
 ## Troubleshooting
 
-### Build Fails
-- Make sure all dependencies are installed: `npm install`
-- Check for TypeScript errors: `npm run build` locally first
-
-### 404 on Page Refresh
-- This is a SPA routing issue
-- Add a `_redirects` file to public folder:
-  ```
-  /* /index.html 200
-  ```
-
-### Images Not Loading
-- Make sure images are in the `public` folder or properly imported
-- Check file paths are correct
-
----
-
-## Need Help?
-
-- [Vercel Documentation](https://vercel.com/docs)
-- [Netlify Documentation](https://docs.netlify.com)
-- [Vite Deployment Guide](https://vitejs.dev/guide/static-deploy.html)
+| Issue                           | Solution                                                      |
+| ------------------------------- | ------------------------------------------------------------- |
+| Emails not sending              | Check `EMAIL_PASS` is correct — must be an **App Password**, not your Gmail login password |
+| CORS errors in browser          | Add your Vercel URL to the `cors()` origin array in `server.js` |
+| Backend returns 503             | Render free tier cold start — wait ~30s and retry             |
+| Form submits but no email       | Check Render logs: Dashboard → Your Service → Logs            |
+| `Invalid login` error in logs   | Regenerate the App Password and update the env var on Render  |

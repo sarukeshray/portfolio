@@ -7,22 +7,47 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import TiltCard from "@/components/TiltCard";
 
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
+
 const Contact = () => {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData((prev) => ({ ...prev, [e.target.id]: e.target.value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate form submission
-    setTimeout(() => {
-      setIsLoading(false);
+    setError(null);
+
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+
       setIsSubmitted(true);
+      setFormData({ name: "", email: "", message: "" });
       setTimeout(() => setIsSubmitted(false), 3000);
-    }, 1000);
+    } catch (err: any) {
+      setError(err.message || "Failed to send message. Please try again.");
+      setTimeout(() => setError(null), 5000);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const contactMethods = [
@@ -91,6 +116,8 @@ const Contact = () => {
                     <Input
                       id="name"
                       placeholder="Your name"
+                      value={formData.name}
+                      onChange={handleChange}
                       className="border-border/50 bg-muted/50 focus:border-primary"
                       required
                     />
@@ -103,6 +130,8 @@ const Contact = () => {
                       id="email"
                       type="email"
                       placeholder="your@email.com"
+                      value={formData.email}
+                      onChange={handleChange}
                       className="border-border/50 bg-muted/50 focus:border-primary"
                       required
                     />
@@ -115,10 +144,15 @@ const Contact = () => {
                       id="message"
                       placeholder="Tell me about your project..."
                       rows={5}
+                      value={formData.message}
+                      onChange={handleChange}
                       className="border-border/50 bg-muted/50 focus:border-primary"
                       required
                     />
                   </div>
+                  {error && (
+                    <p className="text-sm text-red-400">{error}</p>
+                  )}
                 </div>
 
                 <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>

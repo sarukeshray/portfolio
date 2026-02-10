@@ -5,11 +5,9 @@
 
 export const personalInfo = {
   name: "Sarukesh Vairam",
-  title: "Full Stack Developer & AI Enthusiast",
+  title: "Student developer , ML enthusiast , making projects that solve real world problems",
   tagline: "Building the future with code, one project at a time.",
-  bio: `I'm a passionate developer with a love for creating innovative solutions. 
-        My journey spans from web development to artificial intelligence, 
-        always pushing the boundaries of what's possible with technology.`,
+  bio: `B.Tech Information Technology student with strong hands-on experience in Data Structures, Machine Learning, and Full-Stack Web Development. Independently built and deployed multiple end-to-end applications, including a real-time collaboration platform, AI based women safety software solution and a machine-learning–based sign language translator. Finalist in national-level hackathons (VIT Vellore, IIT Madras). Seeking Software Engineering / AI internships in high-impact engineering teams.`,
   email: "sarukeshray2912@gmail.com",
   location: "India",
 };
