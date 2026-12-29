@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import TiltCard from "@/components/TiltCard";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "";
+
+const hosted = import.meta.env.VITE_CONTACT_MODE === "netlify";
 
 const Contact = () => {
   const ref = useRef<HTMLDivElement>(null);
@@ -27,23 +28,23 @@ const Contact = () => {
     setError(null);
 
     try {
-      const res = await fetch(`${BACKEND_URL}/api/contact`, {
+      const res = await fetch(hosted ? "/" : "/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        headers: { "Content-Type": hosted ? "application/x-www-form-urlencoded" : "application/json" },
+        body: hosted ? new URLSearchParams({ "form-name": "contact", ...formData }) : JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      const data = hosted ? { success: res.ok, message: "Unable to submit your message." } : await res.json();
 
-      if (!res.ok) {
+      if (!res.ok || data.success !== true) {
         throw new Error(data.message || "Something went wrong");
       }
 
       setIsSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
       setTimeout(() => setIsSubmitted(false), 3000);
-    } catch (err: any) {
-      setError(err.message || "Failed to send message. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error && !(err instanceof SyntaxError) ? err.message : "Unable to save your message. Please try again.");
       setTimeout(() => setError(null), 5000);
     } finally {
       setIsLoading(false);
@@ -99,22 +100,22 @@ const Contact = () => {
           <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-primary to-accent" />
         </motion.div>
 
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
           {/* Contact Form */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <TiltCard intensity={5}>
-              <form onSubmit={handleSubmit} className="glass rounded-2xl p-8">
+              <form onSubmit={handleSubmit} className="glass rounded-2xl p-4 sm:p-8">
                 <div className="mb-6 space-y-4">
                   <div>
                     <label htmlFor="name" className="mb-2 block text-sm font-medium text-foreground">
                       Name
                     </label>
                     <Input
-                      id="name"
+                      id="name" maxLength={100}
                       placeholder="Your name"
                       value={formData.name}
                       onChange={handleChange}
@@ -127,7 +128,7 @@ const Contact = () => {
                       Email
                     </label>
                     <Input
-                      id="email"
+                      id="email" maxLength={100}
                       type="email"
                       placeholder="your@email.com"
                       value={formData.email}
@@ -141,7 +142,7 @@ const Contact = () => {
                       Message
                     </label>
                     <Textarea
-                      id="message"
+                      id="message" maxLength={5000}
                       placeholder="Tell me about your project..."
                       rows={5}
                       value={formData.message}
@@ -151,7 +152,7 @@ const Contact = () => {
                     />
                   </div>
                   {error && (
-                    <p className="text-sm text-red-400">{error}</p>
+                    <p role="alert" className="text-sm text-red-400">{error}</p>
                   )}
                 </div>
 
@@ -167,7 +168,7 @@ const Contact = () => {
                     {isSubmitted ? (
                       <>
                         <CheckCircle className="mr-2 h-4 w-4" />
-                        Message Sent!
+                        {hosted ? "Message submitted!" : "Saved locally!"}
                       </>
                     ) : isLoading ? (
                       <motion.div
@@ -178,7 +179,7 @@ const Contact = () => {
                     ) : (
                       <>
                         <Send className="mr-2 h-4 w-4" />
-                        Send Message
+                        {hosted ? "Send message" : "Save message locally"}
                       </>
                     )}
                   </Button>
@@ -189,7 +190,7 @@ const Contact = () => {
 
           {/* Contact Info */}
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.4 }}
             className="flex flex-col justify-center"
@@ -212,7 +213,7 @@ const Contact = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ duration: 0.5, delay: 0.6 + index * 0.1 }}
-                  className="group flex items-center gap-4 rounded-xl bg-muted/30 p-4 transition-all hover:bg-muted/50"
+                  className="group flex items-center gap-2 sm:gap-4 rounded-xl bg-muted/30 p-4 transition-all hover:bg-muted/50"
                   whileHover={{ x: 10 }}
                 >
                   <div
@@ -225,7 +226,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{method.label}</p>
-                    <p className="font-medium text-foreground">{method.value}</p>
+                    <p className="break-all font-medium text-foreground">{method.value}</p>
                   </div>
                 </motion.a>
               ))}

@@ -3,7 +3,6 @@ import { motion, useInView } from "framer-motion";
 import { ExternalLink, Github } from "lucide-react";
 import { projects, socialLinks } from "@/config/portfolio";
 import TiltCard from "@/components/TiltCard";
-import { Button } from "@/components/ui/button";
 
 const Projects = () => {
   const ref = useRef<HTMLDivElement>(null);
@@ -47,22 +46,13 @@ const Projects = () => {
               transition={{ duration: 0.6, delay: index * 0.2 }}
             >
               <TiltCard className="h-full">
-                <div className="glass gradient-border flex h-full flex-col rounded-2xl p-6 sm:p-8">
+                <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`} className="glass gradient-border flex cursor-pointer focus-visible:outline focus-visible:outline-primary h-full flex-col rounded-2xl p-6 sm:p-8">
                   {/* Project Header */}
                   <div className="mb-4 flex items-start justify-between">
                     <h3 className="font-display text-2xl font-bold text-foreground">
                       {project.title}
                     </h3>
-                    <motion.a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-lg bg-muted/50 p-2 transition-colors hover:bg-primary/20"
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Github className="h-5 w-5" />
-                    </motion.a>
+                    <Github className="h-9 w-9 rounded-lg bg-muted/50 p-2" />
                   </div>
 
                   {/* Description */}
@@ -70,7 +60,7 @@ const Projects = () => {
                     {project.description}
                   </p>
 
-                  {/* Impact Badge */}
+                  {/* Highlight Badge */}
                   <div className="mb-4">
                     <span
                       className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary"
@@ -78,7 +68,7 @@ const Projects = () => {
                         boxShadow: "0 0 15px hsl(270 91% 65% / 0.2)",
                       }}
                     >
-                      ✨ {project.impact}
+                      ✨ {project.highlight}
                     </span>
                   </div>
 
@@ -95,20 +85,11 @@ const Projects = () => {
                   </div>
 
                   {/* CTA Button */}
-                  <motion.a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <Button className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground transition-all hover:opacity-90">
-                      <span>Contribute on GitHub</span>
+                  <span className="inline-flex h-10 w-full items-center justify-center rounded-md bg-gradient-to-r from-primary to-accent text-sm font-medium text-primary-foreground hover:opacity-90">
+                    View on GitHub
                       <ExternalLink className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </motion.a>
-                </div>
+                  </span>
+                </a>
               </TiltCard>
             </motion.div>
           ))}
@@ -122,16 +103,16 @@ const Projects = () => {
           className="mt-12 text-center"
         >
           <motion.a
-            href={socialLinks.github}
+            href={socialLinks.github + "?tab=repositories"}
             target="_blank"
             rel="noopener noreferrer"
+            className="inline-flex h-11 items-center gap-2 rounded-md border px-8 text-sm font-medium hover:bg-accent"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <Button variant="outline" size="lg" className="gap-2">
+
               <Github className="h-5 w-5" />
               View All Projects on GitHub
-            </Button>
           </motion.a>
         </motion.div>
       </div>

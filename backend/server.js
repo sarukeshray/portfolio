@@ -1,16 +1,13 @@
+import { fileURLToPath } from "node:url";
 import express from "express";
-import cors from "cors";
-import nodemailer from "nodemailer";
-import dotenv from "dotenv";
-
-dotenv.config();
+import { appendFile } from "node:fs/promises";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+
+app.use(express.json({ limit: "40kb" }));
 
 // Rate limiting (simple in-memory, per IP)
 const rateLimit = new Map();
@@ -34,24 +31,11 @@ function checkRateLimit(ip) {
   return true;
 }
 
-// Create reusable transporter
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
-
-// Verify transporter on startup
-transporter.verify((error) => {
-  if (error) {
-    console.error("❌ Email transporter verification failed:", error.message);
-    console.error("   Make sure you set EMAIL_PASS to a valid Gmail App Password in .env");
-  } else {
-    console.log("✅ Email transporter is ready to send messages");
+setInterval(() => {
+  for (const [ip, entry] of rateLimit) {
+    if (Date.now() - entry.firstRequest >= RATE_LIMIT_WINDOW) rateLimit.delete(ip);
   }
-});
+}, RATE_LIMIT_WINDOW).unref();
 
 // Health check
 app.get("/api/health", (req, res) => {
@@ -69,7 +53,15 @@ app.post("/api/contact", async (req, res) => {
     });
   }
 
-  const { name, email, message } = req.body;
+  const fields = ["name", "email", "message"].map(key => {
+    const value = req.body?.[key];
+    return typeof value === "string" ? value.trim() : "";
+  });
+  const [name, email, message] = fields;
+  if (/[\r\n]/.test(name + email) || /[,;<>]/.test(email)) {
+    return res.status(400).json({ success: false, message: "Invalid contact details." });
+  }
+
 
   // Validation
   if (!name || !email || !message) {
@@ -95,69 +87,19 @@ app.post("/api/contact", async (req, res) => {
   }
 
   try {
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-      to: "sarukeshray2912@gmail.com",
-      replyTo: email,
-      subject: `📬 New Contact from Portfolio: ${name}`,
-      html: `
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="background: linear-gradient(135deg, #6366f1, #a855f7); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 24px;">New Contact Message</h1>
-            <p style="color: #e0e7ff; margin-top: 8px;">Someone reached out through your portfolio!</p>
-          </div>
-          <div style="background: #1e1b2e; padding: 30px; border-radius: 0 0 12px 12px; color: #e2e8f0;">
-            <table style="width: 100%; border-collapse: collapse;">
-              <tr>
-                <td style="padding: 12px 0; border-bottom: 1px solid #334155; color: #94a3b8; width: 80px; vertical-align: top;">Name</td>
-                <td style="padding: 12px 0; border-bottom: 1px solid #334155; color: #f1f5f9; font-weight: 600;">${escapeHtml(name)}</td>
-              </tr>
-              <tr>
-                <td style="padding: 12px 0; border-bottom: 1px solid #334155; color: #94a3b8; vertical-align: top;">Email</td>
-                <td style="padding: 12px 0; border-bottom: 1px solid #334155;">
-                  <a href="mailto:${escapeHtml(email)}" style="color: #818cf8; text-decoration: none;">${escapeHtml(email)}</a>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 12px 0; color: #94a3b8; vertical-align: top;">Message</td>
-                <td style="padding: 12px 0; color: #f1f5f9; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(message)}</td>
-              </tr>
-            </table>
-            <div style="margin-top: 24px; text-align: center;">
-              <a href="mailto:${escapeHtml(email)}" style="display: inline-block; background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
-                Reply to ${escapeHtml(name)}
-              </a>
-            </div>
-          </div>
-          <p style="text-align: center; color: #64748b; font-size: 12px; margin-top: 16px;">
-            Sent from your portfolio contact form
-          </p>
-        </div>
-      `,
-    });
-
-    res.json({ success: true, message: "Message sent successfully!" });
+    const record = { name, email, message, receivedAt: new Date().toISOString() };
+    await appendFile(new URL("./inbox.jsonl", import.meta.url), JSON.stringify(record) + "\n");
+    res.json({ success: true, message: "Message saved locally." });
   } catch (error) {
-    console.error("Email send error:", error);
+    console.error("Local inbox write error:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to send message. Please try again later.",
+      message: "Failed to save message. Please try again later.",
     });
   }
 });
 
-// HTML escape utility
-function escapeHtml(text) {
-  const map = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;",
-  };
-  return String(text).replace(/[&<>"']/g, (m) => map[m]);
+export default app;
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  app.listen(PORT, "127.0.0.1", () => console.log("Local API on port", PORT));
 }
-
-app.listen(PORT, () => {
-  console.log(`🚀 Backend server running on http://localhost:${PORT}`);
-});

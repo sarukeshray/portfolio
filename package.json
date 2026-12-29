@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "node frontend/dev.mjs",
+    "build": "npm run build --prefix frontend",
+    "test": "npm test --prefix frontend",
+    "install": "npm ci --prefix backend && npm ci --prefix frontend"
+  }
+}

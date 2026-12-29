@@ -3,23 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- TODO: Set the document title to the name of your application -->
     <title>Sarukesh's Portfolio</title>
     <meta name="description" content="Sarukesh Vairam's portfolio website" />
-    <meta name="author" content="Lovable" />
+    <meta name="author" content="Sarukesh Vairam" />
 
-    <!-- TODO: Update og:title to match your application name -->
     <meta property="og:title" content="Sarukesh's portfolio" />
     <meta property="og:description" content="Sarukesh's portfolio website" />
     <meta property="og:type" content="website" />
-    <!-- <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" /> -->
-<!-- 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Lovable" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" /> -->
   </head>
 
   <body>
+    <form name="contact" method="POST" data-netlify="true" hidden>
+      <input name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
