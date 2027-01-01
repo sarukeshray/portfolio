@@ -1,123 +1,97 @@
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
-import { projects, socialLinks } from "@/config/portfolio";
-import TiltCard from "@/components/TiltCard";
+import { useState, type CSSProperties } from "react";
+import { ArrowUpRight, ChevronRight, Dumbbell, MapPin, ScanLine, ShieldCheck, Utensils } from "lucide-react";
+import { projects } from "@/config/portfolio";
 
-const Projects = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+function RoadDiagram() {
+  const [surface, setSurface] = useState(0);
+  const examples = ["Pothole", "Crack", "Clear"];
+  return <>
+    <div className="scanner"><ScanLine size={34}/><span>Road scan</span></div>
+    <div className="readout">
+      <small><MapPin size={16}/> Road Health Index · Example</small>
+      <div className="scale"><i style={{left: [9,44,95][surface] + "%"}}/></div>
+      <div className="legend"><span>Damaged</span><span>Clear</span></div>
+      <div className="range">{examples.map((name,i) =>
+        <button key={name} onClick={() => setSurface(i)} aria-pressed={surface === i}>{name}</button>)}</div>
+    </div>
+  </>;
+}
 
-  return (
-    <section id="projects" className="relative min-h-screen px-4 py-24">
-      {/* Background elements */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <motion.div
-          className="absolute right-0 top-0 h-96 w-96 rounded-full bg-gradient-to-br from-primary/10 to-transparent blur-3xl"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-        />
-      </div>
+function LiftingChart() {
+  const history = [40,45,45,50,55,55,60];
+  const [selected, select] = useState(history.length - 1);
+  return <div className="readout">
+    <small><Dumbbell size={17}/> Bench press · Example log</small>
+    <strong aria-live="polite">{history[selected]} kg <em>Week {selected + 1}</em></strong>
+    <div className="bars">
+      {history.map((weight,i) => (
+        <button key={i} aria-label={`Week ${i + 1}, ${weight} kg`} aria-pressed={selected === i}
+          onClick={() => select(i)}>
+          <i style={{height: (weight - 20) * 2 + "%", transitionDelay: i * 55 + "ms"}}/>{i+1}
+        </button>
+      ))}
+    </div>
+  </div>;
+}
 
-      <div ref={ref} className="relative z-10 mx-auto max-w-6xl">
-        {/* Section Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="mb-16 text-center"
-        >
-          <h2 className="mb-4 font-display text-4xl font-bold sm:text-5xl">
-            Featured <span className="text-gradient">Projects</span>
-          </h2>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            A showcase of my best work and contributions
-          </p>
-          <div className="mx-auto mt-4 h-1 w-20 rounded-full bg-gradient-to-r from-primary to-accent" />
-        </motion.div>
+function NutritionChart() {
+  const [weekly, setWeekly] = useState(false);
+  return <div className="readout">
+    <small><Utensils size={16}/> Example calorie budget</small>
+    <div className="balance" aria-live="polite">
+      <div className="ring" style={{ "--fill": weekly ? "61%" : "75%" } as CSSProperties}>{weekly ? "61%" : "75%"}</div>
+      <div><strong>{weekly ? "8,540" : "1,500"}</strong>of {weekly ? "14,000" : "2,000"} kcal</div>
+    </div>
+    <div className="range">{["Day","Week"].map((name,i) =>
+      <button key={name} onClick={() => setWeekly(i===1)} aria-pressed={weekly === (i===1)}>{name}</button>)}</div>
+  </div>;
+}
 
-        {/* Projects Grid */}
-        <div className="grid gap-8 md:grid-cols-2">
-          {projects.filter(p => p.featured).map((project, index) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 50 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: index * 0.2 }}
-            >
-              <TiltCard className="h-full">
-                <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`} className="glass gradient-border flex cursor-pointer focus-visible:outline focus-visible:outline-primary h-full flex-col rounded-2xl p-6 sm:p-8">
-                  {/* Project Header */}
-                  <div className="mb-4 flex items-start justify-between">
-                    <h3 className="font-display text-2xl font-bold text-foreground">
-                      {project.title}
-                    </h3>
-                    <Github className="h-9 w-9 rounded-lg bg-muted/50 p-2" />
-                  </div>
+function ReviewDiagram() {
+  const [selected, select] = useState(0);
+  const steps = [
+    ["Proposal", "Screen the proposed work for risks before approval."],
+    ["Construction", "Track the work in progress and flag issues for review."],
+    ["Handover", "Check the completed work before signing off."],
+  ];
+  return <div className="readout review">
+    <small><ShieldCheck size={17}/> Public works review</small>
+    {steps.map(([name, detail], i) =>
+      <button key={name} onClick={() => select(i)} aria-expanded={selected === i}>
+        <span>0{i+1} &nbsp; {name} <ChevronRight size={16}/></span>
+        {selected === i && <span>{detail}</span>}
+      </button>
+    )}
+  </div>;
+}
 
-                  {/* Description */}
-                  <p className="mb-6 flex-1 text-muted-foreground">
-                    {project.description}
-                  </p>
+const diagrams = { road: RoadDiagram, gym: LiftingChart, food: NutritionChart, city: ReviewDiagram };
 
-                  {/* Highlight Badge */}
-                  <div className="mb-4">
-                    <span
-                      className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary"
-                      style={{
-                        boxShadow: "0 0 15px hsl(270 91% 65% / 0.2)",
-                      }}
-                    >
-                      ✨ {project.highlight}
-                    </span>
-                  </div>
-
-                  {/* Tech Stack */}
-                  <div className="mb-6 flex flex-wrap gap-2">
-                    {project.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-muted px-3 py-1 text-sm text-muted-foreground"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* CTA Button */}
-                  <span className="inline-flex h-10 w-full items-center justify-center rounded-md bg-gradient-to-r from-primary to-accent text-sm font-medium text-primary-foreground hover:opacity-90">
-                    View on GitHub
-                      <ExternalLink className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </a>
-              </TiltCard>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* View All Projects */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-12 text-center"
-        >
-          <motion.a
-            href={socialLinks.github + "?tab=repositories"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center gap-2 rounded-md border px-8 text-sm font-medium hover:bg-accent"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-
-              <Github className="h-5 w-5" />
-              View All Projects on GitHub
-          </motion.a>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-export default Projects;
+export default function Projects() {
+  return <section id="projects" className="frame">
+    <h2 className="reveal">Selected projects<span>.</span></h2>
+    {projects.map((project, index) => {
+      const Diagram = diagrams[project.image];
+      return (
+        <article key={project.repo} className="project split" style={{ "--tint": project.accent } as CSSProperties}>
+          <div className="project-copy reveal">
+            <div className="micro category">0{index+1} <i/> {project.category}</div>
+            <h3>{project.name}</h3>
+            <p>{project.description}</p>
+            <ul className="stack">{project.stack.map(tech => <li key={tech}>{tech}</li>)}</ul>
+            <a className="text-link" href={"https://github.com/sarukeshray/" + project.repo}
+              aria-label={"View " + project.name + " on GitHub"} rel="noopener noreferrer" target="_blank">
+              View on GitHub <ArrowUpRight size={19}/>
+            </a>
+          </div>
+          <div className={"depth visual " + project.image}>
+            <div className="tilt">
+              <div className="photo"><img loading="lazy" decoding="async" src={"/" + project.image + ".webp"} alt="" /></div>
+              <Diagram/>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </section>;
+}

@@ -1,99 +1,47 @@
-// ============================================
-// PORTFOLIO CONFIGURATION
-// Edit this file to update your portfolio content
-// ============================================
+import { Github, Linkedin, Mail, Phone } from "lucide-react";
 
-export const personalInfo = {
-  name: "Sarukesh Vairam",
-  title: "Student developer , ML enthusiast , making projects that solve real world problems",
-  tagline: "Building the future with code, one project at a time.",
-  bio: `B.Tech Information Technology student with strong hands-on experience in Data Structures, Machine Learning, and Full-Stack Web Development. Independently built and deployed multiple end-to-end applications, including a real-time collaboration platform, AI based women safety software solution and a machine-learning–based sign language translator. Finalist in national-level hackathons (VIT Vellore, IIT Madras). Seeking Software Engineering / AI internships in high-impact engineering teams.`,
-  email: "sarukeshray2912@gmail.com",
-  location: "India",
-};
-
-export const socialLinks = {
-  github: "https://github.com/sarukeshray",
-  linkedin: "https://linkedin.com/in/sarukesh-vairam",
-  email: "mailto:sarukeshray2912@gmail.com",
-};
-
-export const skills = {
-  languages: [
-    { name: "Python", level: 90, icon: "python" },
-    { name: "Java", level: 85, icon: "java" },
-    { name: "C", level: 80, icon: "c" },
-  ],
-  webDev: [
-    { name: "MongoDB", level: 85, icon: "mongodb" },
-    { name: "Express", level: 80, icon: "express" },
-    { name: "React", level: 90, icon: "react" },
-    { name: "Node.js", level: 85, icon: "nodejs" },
-  ],
-  aiml: [
-    { name: "Machine Learning", level: 85, icon: "ml" },
-    { name: "TensorFlow", level: 75, icon: "tensorflow" },
-    { name: "Data Science", level: 80, icon: "datascience" },
-  ],
-};
+export const contacts = [
+  { label: "GitHub", icon: Github, text: "sarukeshray", href: "https://github.com/sarukeshray" },
+  { label: "LinkedIn", icon: Linkedin, text: "Sarukesh Vairam", href: "https://www.linkedin.com/in/sarukesh-vairam/" },
+  { label: "Email", icon: Mail, text: "sarukeshray2912@gmail.com", href: "mailto:sarukeshray2912@gmail.com" },
+  { label: "Phone", icon: Phone, text: "+91 97515 18210", href: "tel:+919751518210" },
+];
 
 export const projects = [
   {
-    id: 1,
-    title: "RoadFlow AI",
-    description: "An Android app that detects road damage on the device, scores road health and helps drivers route around hazards.",
-    tech: ["Kotlin", "Android", "TensorFlow Lite"],
-    highlight: "On-device road damage detection",
-    github: "https://github.com/sarukeshray/RoadFlow-AI",
-    featured: true,
+    name: "RoadFlow AI",
+    category: "Computer vision · Android",
+    description: "A phone camera spots potholes, cracks and manholes. RoadFlow scores each road on the device and uses reports from drivers to suggest safer routes.",
+    stack: ["Kotlin", "YOLOv8", "TensorFlow Lite", "Firebase"],
+    repo: "RoadFlow-AI",
+    image: "road",
+    accent: "#a8f7c3",
   },
   {
-    id: 2,
-    title: "Progress Tracker",
-    description: "Build workout plans by muscle group, log sets, reps and weights, and time rests between sets. Compare weekly performance and track changes in body weight.",
-    tech: ["Android", "Kotlin", "Cloud Firestore"],
-    highlight: "Android workout log",
-    github: "https://github.com/sarukeshray/progress-tracker/tree/main",
-    featured: true,
+    name: "Progress Tracker",
+    category: "Fitness · Android",
+    description: "Plan a workout by muscle group, log the weight and reps for each set, and time the rest between sets. Compare weeks to see how your lifts are progressing.",
+    stack: ["Kotlin", "Android", "Cloud Firestore"],
+    repo: "progress-tracker",
+    image: "gym",
+    accent: "#b6b4ff",
   },
   {
-    id: 3,
-    title: "PRAHARI",
-    description: "Screens proposed public works under MPLADS for risks, monitors projects after approval and checks whether completed assets were handed over. Human reviewers decide how to act on each flag.",
-    tech: ["React", "TypeScript", "FastAPI", "SQLAlchemy"],
-    highlight: "SIH 2026 proposal · MVP",
-    github: "https://github.com/sarukeshray/PRAHARI",
-    featured: true,
+    name: "Calorie Balance Tracker",
+    category: "Nutrition · Android",
+    description: "Track Indian meals, scan packaged foods and save the combinations you eat often. A weekly calorie budget shows how each meal fits your goal.",
+    stack: ["React Native", "Expo", "TypeScript"],
+    repo: "Calorie-Balance-Tracker",
+    image: "food",
+    accent: "#ffb17d",
   },
   {
-    id: 4,
-    title: "CV-Control",
-    description: "A webcam tracks your hand in real time so you can move the pointer, click and scroll on Windows without a physical mouse.",
-    tech: ["Python", "OpenCV", "MediaPipe", "PyAutoGUI"],
-    highlight: "Gesture control for Windows",
-    github: "https://github.com/sarukeshray/CV-Control",
-    featured: true,
+    name: "PRAHARI",
+    category: "SIH 2026 proposal · MVP",
+    description: "A review tool for public works funded through MPLADS. It flags risks before approval, tracks construction and checks the final handover. Human reviewers decide what to do with each flag.",
+    stack: ["React", "TypeScript", "FastAPI", "SQLAlchemy"],
+    repo: "PRAHARI",
+    image: "city",
+    accent: "#98d9ff",
   },
-];
-
-export const experience = [
-  // Add your experience entries here when you have them
-  // Example:
-  // {
-  //   id: 1,
-  //   role: "Software Engineer",
-  //   company: "Tech Company",
-  //   duration: "2024 - Present",
-  //   description: "Working on cutting-edge projects...",
-  //   highlights: ["Built X", "Led Y", "Improved Z"]
-  // }
-];
-
-export const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
-  { name: "Experience", href: "#experience" },
-  { name: "Contact", href: "#contact" },
 ];
